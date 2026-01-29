@@ -21,6 +21,5 @@ int main()
     cout << "\n\n";
     
     c.print();
-
     return 0;
 }

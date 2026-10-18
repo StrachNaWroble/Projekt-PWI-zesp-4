@@ -1,103 +1,104 @@
-# Projekt z PWI zespół 4
-Tematem projektu jest program układający kostkę Rubika.
+# Rubik's Cube Solver - PWI Project (Team 4)
+The objective of this project is a program that solves the Rubik's Cube.
 
-# Instrukcja Obsługi
+# User Guide
 
-## 1. Wymagania wstępne
-- System Linux
-- Python 3.x z bibliotekami: `tkinter`, `matplotlib`, `argparse`
-- Kompilator G++
-- Doxygen (opcjonalnie, do dokumentacji)
+## 1. Prerequisites
+- Linux OS
+- Python 3.x with libraries: `tkinter`, `matplotlib`, `argparse`
+- G++ compiler
+- Doxygen (optional, for documentation)
 
-## 2. Instalacja i Kompilacja (Setup)
-Po pobraniu repozytorium należy uruchomić skrypt konfiguracyjny, który skompiluje solver C++ oraz wygeneruje niezbędne tablice heurystyk (może to potrwać kilka minut).
+## 2. Installation and Compilation (Setup)
+After downloading/cloning the repository, run the configuration script to compile the C++ solver and generate the required heuristic tables (this may take a few minutes).
 
 ```bash
 ./setup.sh
 ```
 
-## 3. Uruchamianie Programu
-Głównym punktem wejścia jest skrypt `main.py` w głównym katalogu.
+## 3. Running the Program
+The main entry point is the `main.py` script in the root directory.
 
-### Tryb Terminalowy (CLI)
-Najszybszy sposób na przetestowanie. Wymaga ręcznego wpisania kolorów ścianek.
+### Command Line Interface (CLI) Mode
+The fastest way to test. Requires manually entering the facelet colors.
 ```bash
 python3 main.py --terminal
 ```
-Program poprosi o wpisanie stanu 6 ścianek (U, D, F, B, L, R). Format wejściowy: ciąg 9 znaków (np. `WWWWWWWWW`) dla każdej ściany.
-Dozwolone kolory: `W` (Biały), `Y` (Żółty), `B` (Niebieski), `G` (Zielony), `R` (Czerwony), `O` (Pomarańczowy).
+The program will prompt for the state of all 6 faces (U, D, F, B, L, R). Input format: a string of 9 characters (e.g., `WWWWWWWWW`) for each face.
+Allowed colors: `W` (White), `Y` (Yellow), `B` (Blue), `G` (Green), `R` (Red), `O` (Orange).
 
-### Tryb Graficzny (GUI)
-Uruchamia okno z siatką do "wyklikania" kolorów.
+### Graphical User Interface (GUI) Mode
+Launches a window with a grid to click and select colors.
 ```bash
 python3 main.py
 ```
 
-## 4. Generowanie Testów
-W katalogu `src_cpp` znajduje się narzędzie do generowania trudniejszych, poprawnych stanów kostki.
-(Wcześniej należy skąpilować cały projekt)
+## 4. Test Case Generation
+The `src_cpp` directory contains a tool for generating more complex, valid cube states.
+*(The project must be compiled beforehand)*
 
-Kompilacja i uruchomienie generatora:
+Compiling and running the generator:
 ```bash
 g++ -Isrc_cpp/include src_cpp/gen_test_case.cpp src_cpp/cube.o -o gen_test_case
 ./gen_test_case
 ```
 
-## 5. Dokumentacja
-Dokumentacja techniczna kodu jest generowana przez Doxygen.
+## 5. Documentation
+Technical code documentation is generated using Doxygen.
 ```bash
 doxygen Doxyfile
 cd documentation/latex && make
 ```
-Plik wynikowy PDF: `documentation/latex/refman.pdf`
+Output PDF file: `documentation/latex/refman.pdf`
 
-## 6. Notacja Ruchów
-Szczegółowy opis notacji (co oznaczają symbole `F`, `R'`, `U2` itd.) znajduje się w pliku:
+## 6. Move Notation
+A detailed description of the move notation (what symbols `F`, `R'`, `U2`, etc. mean) can be found in:
 [RUCHY.md](RUCHY.md)
 
 ---
 
-# Ramowy plan projektu:
-1) Wczytanie danych (Python):
-Użytkownik wprowadza stan początkowy kostki na interaktywnej planszy. Program sprawdza poprawność danych (m.in. zgodność liczby pól w danym kolorze). Po zatwierdzeniu generowany jest plik wejściowy .txt zawierający cyfrową reprezentację układu ścianek.
+# Project Architecture Overview
+1) **Data Input (Python):**
+The user enters the initial state of the cube on an interactive grid. The program validates the input (including checking the count of tiles per color). Once approved, an input `.txt` file containing a digital representation of the cube layout is generated.
 
-2) Warstwa algorytmiczna (C++): Program wczytuje wygenerowany plik, przetwarza dane i uruchamia algorytm rozwiązujący. Sekwencja ruchów zapisywana jest do osobnego pliku wynikowego .txt.
+2) **Algorithmic Engine (C++):**
+The program loads the generated file, processes the data, and runs the IDA* solving algorithm. The sequence of solution moves is written to a separate `.txt` output file.
 
-3) Wizualizacja rozwiązania (Python): Program odczytuje listę ruchów z pliku i prezentuje użytkownikowi instrukcję ułożenia kostki. 
+3) **Solution Visualization (Python):**
+The program parses the move list from the output file and presents step-by-step instructions for solving the cube to the user.
 
-Oraz przy 1) i 3) aspoekcie: możliwość wypisywania (i wczytywania) na standardowe wyjście
+Additionally, for steps (1) and (3): support for input and output via standard streams (stdin / stdout).
 
+# Team Information
+Team 4, Supervisor: Piotr Ostropolski-Nalewaja
+Members: 359949 359409 351683 361008 360678 331060 [Python and C++]
 
-# Dane zespołu
-Zespół 4, opiekun Piotr Ostropolski-Nalewaja, skład: 
-359949 359409 351683 361008 360678 331060 [Python i C++]
-
-### Struktura repozytorium
+### Repository Structure
 ```text
 /Projekt-PWI-zesp-4
 │
-├── main.py                 # Główny skrypt orkiestrujący (uruchamia CLI/GUI i Solver)
-├── setup.sh                # Skrypt instalacyjny (kompilacja C++ i generowanie heurystyk)
-├── README.md               # Dokumentacja projektu
-├── Doxyfile                # Konfiguracja Doxygen
-├── Refman.pdf              # Dokumentacja  
+├── main.py                 # Main orchestrator script (launches CLI/GUI and Solver)
+├── setup.sh                # Setup script (C++ compilation and heuristic table generation)
+├── README.md               # Project documentation
+├── Doxyfile                # Doxygen configuration
+├── Refman.pdf              # Documentation  
 │
-├── /data                   # Folder wymiany danych (pliki tymczasowe)
-│   ├── cube_state.txt      # Stan kostki (Wejście dla C++)
-│   ├── solution_steps.txt  # Kroki rozwiązania (Wyjście z C++)
-│   └── *.txt               # Wygenerowane tablice heurystyk
+├── /data                   # Data exchange directory (temporary files)
+│   ├── cube_state.txt      # Cube state (Input for C++)
+│   ├── solution_steps.txt  # Solution steps (Output from C++)
+│   └── *.txt               # Generated heuristic pattern databases
 │
-├── /src_cpp                # Kod źródłowy C++ (Solver IDA*)
-│   ├── main.cpp            # (C1) Ładuje dane, uruchamia solver
-│   ├── cube.cpp / .h       # (C1) Logika kostki i ruchów
-│   ├── ida_star.cpp / .h   # (C2) Algorytm IDA*
-│   ├── gen_test_case.cpp   # Generator testowych stanów kostki
-│   └── pliki .sh           # Skrypty kompilacji (wywoływane przez setup.sh)
+├── /src_cpp                # C++ source code (IDA* Solver)
+│   ├── main.cpp            # (C1) Loads data, executes solver
+│   ├── cube.cpp / .h       # (C1) Cube state logic and moves
+│   ├── ida_star.cpp / .h   # (C2) IDA* algorithm
+│   ├── gen_test_case.cpp   # Test cube state generator
+│   └── *.sh scripts        # Compilation scripts (called by setup.sh)
 │
-├── /src_py                 # Kod źródłowy Python (GUI/CLI)
-│   ├── input_gui.py        # (P1) Okno wprowadzania danych
-│   ├── vis_gui.py          # (P2) Wizualizacja 3D (Matplotlib)
-│   └── cli_handler.py      # (P3) Obsługa terminala
+├── /src_py                 # Python source code (GUI/CLI)
+│   ├── input_gui.py        # (P1) Data entry window
+│   ├── vis_gui.py          # (P2) 3D Visualization (Matplotlib)
+│   └── cli_handler.py      # (P3) Terminal CLI handler
 │
-└── /documentation          # Dokumentacja wygenerowana przez Doxygen
+└── /documentation          # Doxygen-generated documentation
 ```

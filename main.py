@@ -20,7 +20,17 @@ BASE_DIR = Path(__file__).resolve().parent
 sys.path.append(str(BASE_DIR / "src_py"))
 
 try:
-    from cli_handler import SolverCLI, DATA_DIR, INPUT_FILE, OUTPUT_FILE
+    from cli_handler import (
+        SolverCLI,
+        DATA_DIR,
+        INPUT_FILE,
+        OUTPUT_FILE,
+        DEFAULT_SOLVER_TIMEOUT,
+        DEFAULT_LOAD_TIMEOUT,
+        DEFAULT_GUI_TIMEOUT,
+        add_timeout_arguments,
+        validate_timeout_arguments,
+    )
     import input_gui
 except ImportError as e:
     print(f"Błąd krytyczny: Nie można zaimportować modułów z src_py. {e}")
@@ -28,10 +38,6 @@ except ImportError as e:
 
 CPP_EXEC = BASE_DIR / "src_cpp" / "main"
 GUI_SCRIPT = BASE_DIR / "src_py" / "vis_gui.py"
-
-DEFAULT_SOLVER_TIMEOUT = 30.0
-DEFAULT_LOAD_TIMEOUT = 120.0
-DEFAULT_GUI_TIMEOUT = 0.0
 
 
 def _terminate_process(proc):
@@ -216,38 +222,22 @@ def run_gui(gui_timeout=DEFAULT_GUI_TIMEOUT):
 def main():
     parser = argparse.ArgumentParser(description="Rubik's Cube Solver Orchestrator")
     parser.add_argument('--terminal', "-t", action='store_true', help="Use terminal input mode")
-    parser.add_argument(
-        '--timeout',
-        type=float,
-        default=DEFAULT_SOLVER_TIMEOUT,
-        help=f"Solver timeout in seconds after heuristics are loaded (0 to disable, default: {DEFAULT_SOLVER_TIMEOUT})",
-    )
-    parser.add_argument(
-        '--load-timeout',
-        type=float,
-        default=DEFAULT_LOAD_TIMEOUT,
-        help=f"Heuristic loading timeout in seconds (0 to disable, default: {DEFAULT_LOAD_TIMEOUT})",
-    )
-    parser.add_argument(
-        '--gui-timeout',
-        type=float,
-        default=DEFAULT_GUI_TIMEOUT,
-        help=f"Visualization GUI timeout in seconds (0 to disable, default: {DEFAULT_GUI_TIMEOUT})",
-    )
+    add_timeout_arguments(parser)
 
     args = parser.parse_args()
-
-    if args.timeout < 0 or args.load_timeout < 0 or args.gui_timeout < 0:
-        parser.error("Wartości timeout muszą być nieujemne (>= 0).")
+    validate_timeout_arguments(parser, args)
     
     cube_state_ready = False
     
     if args.terminal:
-        cli = SolverCLI(timeout_sec=args.timeout)
+        cli = SolverCLI(
+            timeout_sec=args.timeout,
+            load_timeout=args.load_timeout,
+            gui_timeout=args.gui_timeout,
+        )
         print("Uruchamianie trybu terminalowego...")
         # cli.run() executes the input loop and saves to file
-        cli.run()
-        if INPUT_FILE.exists():
+        if cli.run() and INPUT_FILE.exists():
             cube_state_ready = True
     else:
         print("Uruchamianie trybu graficznego (GUI)...")

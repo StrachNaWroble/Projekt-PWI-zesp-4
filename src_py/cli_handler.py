@@ -3,6 +3,7 @@
 #  @details Odpowiada za pobranie danych od użytkownika, sformatowanie ich do specyfikacji
 #           wymaganej przez silnik C++ oraz obsługę procesu.
 
+import argparse
 import sys
 from pathlib import Path
 
@@ -11,18 +12,69 @@ DATA_DIR = BASE_DIR / "data"
 INPUT_FILE = DATA_DIR / "cube_state.txt"
 OUTPUT_FILE = DATA_DIR / "solution_steps.txt"
 
+DEFAULT_SOLVER_TIMEOUT = 30.0
+DEFAULT_LOAD_TIMEOUT = 120.0
+DEFAULT_GUI_TIMEOUT = 0.0
+
 # Definicja kolejności ścianek i dozwolonych kolorów
 FACES_ORDER = ['U', 'D', 'F', 'B', 'L', 'R']
 VALID_COLORS = {'W', 'Y', 'G', 'B', 'O', 'R'}
+
+
+##
+# @brief Dodaje standardowe argumenty timeout do parsera argparse.
+# @param parser Instancja argparse.ArgumentParser.
+def add_timeout_arguments(parser):
+    parser.add_argument(
+        '--timeout',
+        type=float,
+        default=DEFAULT_SOLVER_TIMEOUT,
+        help=f"Solver timeout in seconds after heuristics are loaded (0 to disable, default: {DEFAULT_SOLVER_TIMEOUT})",
+    )
+    parser.add_argument(
+        '--load-timeout',
+        type=float,
+        default=DEFAULT_LOAD_TIMEOUT,
+        help=f"Heuristic loading timeout in seconds (0 to disable, default: {DEFAULT_LOAD_TIMEOUT})",
+    )
+    parser.add_argument(
+        '--gui-timeout',
+        type=float,
+        default=DEFAULT_GUI_TIMEOUT,
+        help=f"Visualization GUI timeout in seconds (0 to disable, default: {DEFAULT_GUI_TIMEOUT})",
+    )
+
+
+##
+# @brief Waliduje nieujemność argumentów timeout.
+# @param parser Instancja argparse.ArgumentParser (do zgłoszenia błędu).
+# @param args Sparsowane argumenty wiersza poleceń.
+def validate_timeout_arguments(parser, args):
+    if args.timeout < 0 or args.load_timeout < 0 or args.gui_timeout < 0:
+        parser.error("Wartości timeout muszą być nieujemne (>= 0).")
+
 
 ##
 # @brief Klasa zarządzająca komunikacją CLI i integracją.
 class SolverCLI:
     
     ##
-    # @brief Inicjalizacja z domyślnym timeoutem.
-    def __init__(self, timeout_sec=5.0):
+    # @brief Inicjalizacja z domyślnymi limitami czasu.
+    # @param timeout_sec Limit czasu rozwiązywania w sekundach (<= 0 wyłącza limit).
+    # @param load_timeout Limit czasu wczytywania heurystyk w sekundach (<= 0 wyłącza limit).
+    # @param gui_timeout Limit czasu działania wizualizacji w sekundach (<= 0 wyłącza limit).
+    def __init__(
+        self,
+        timeout_sec=DEFAULT_SOLVER_TIMEOUT,
+        load_timeout=DEFAULT_LOAD_TIMEOUT,
+        gui_timeout=DEFAULT_GUI_TIMEOUT,
+    ):
+        if timeout_sec < 0 or load_timeout < 0 or gui_timeout < 0:
+            raise ValueError("Wartości timeout muszą być nieujemne (>= 0).")
         self.timeout = timeout_sec
+        self.solver_timeout = timeout_sec
+        self.load_timeout = load_timeout
+        self.gui_timeout = gui_timeout
 
     ##
     # @brief Formatuje surowy ciąg znaków do formatu wymaganego przez plik .txt.
@@ -107,8 +159,9 @@ class SolverCLI:
                 full_cube_state = "\n\n".join(formatted_parts)
                 return full_cube_state
 
-        except KeyboardInterrupt:
-            sys.exit(0)
+        except (KeyboardInterrupt, EOFError):
+            print("\nPrzerwano wprowadzanie stanu kostki.")
+            return None
 
     ##
     # @brief Zapisuje sformatowany stan kostki do pliku.
@@ -127,13 +180,24 @@ class SolverCLI:
     
     ##
     # @brief Główna pętla aplikacji.
+    # @return True jeśli stan kostki został pobrany i zapisany, False w przeciwnym razie.
     def run(self):
         cube_data = self.get_user_input()
         if cube_data:
             if self.save_to_file(cube_data):
-                # Tu będzie wywołanie self.run_cpp_solver()
                 print("OK")
+                return True
+        return False
 
 if __name__ == "__main__":
-    cli = SolverCLI()
+    parser = argparse.ArgumentParser(description="Rubik's Cube Solver CLI Input Handler")
+    add_timeout_arguments(parser)
+    args = parser.parse_args()
+    validate_timeout_arguments(parser, args)
+
+    cli = SolverCLI(
+        timeout_sec=args.timeout,
+        load_timeout=args.load_timeout,
+        gui_timeout=args.gui_timeout,
+    )
     cli.run()
